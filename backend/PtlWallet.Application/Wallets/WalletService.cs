@@ -15,6 +15,7 @@ public sealed class WalletService(
     {
         var wallet = new Wallet(request.InitialBalance, new Currency(request.Currency));
         await walletRepository.AddAsync(wallet, cancellationToken);
+        await walletRepository.AddTransactionAsync(WalletTransaction.InitialBalance(wallet), cancellationToken);
         await walletRepository.SaveChangesAsync(cancellationToken);
 
         return ToResponse(wallet);
@@ -61,7 +62,16 @@ public sealed class WalletService(
             throw new ArgumentOutOfRangeException(nameof(request.Operation), "Unsupported balance operation.");
         }
 
-        strategy.Apply(wallet, new BalanceModification(amountInWalletCurrency, request.Amount, incomingCurrency));
+        var modification = new BalanceModification(amountInWalletCurrency, request.Amount, incomingCurrency);
+        strategy.Apply(wallet, modification);
+        await walletRepository.AddTransactionAsync(
+            WalletTransaction.BalanceModification(
+                wallet,
+                ToTransactionType(request.Operation),
+                modification.RequestedAmount,
+                modification.RequestedCurrency,
+                modification.WalletAmount),
+            cancellationToken);
         await walletRepository.SaveChangesAsync(cancellationToken);
 
         return ToResponse(wallet);
@@ -72,8 +82,9 @@ public sealed class WalletService(
         CancellationToken cancellationToken = default)
     {
         var wallet = await GetRequiredWalletAsync(walletId, cancellationToken);
+        var transactions = await walletRepository.GetTransactionsAsync(walletId, cancellationToken);
 
-        return wallet.Transactions
+        return transactions
             .OrderByDescending(transaction => transaction.CreatedAtUtc)
             .Select(transaction => new WalletTransactionResponse(
                 transaction.Id,
@@ -94,4 +105,15 @@ public sealed class WalletService(
     }
 
     private static WalletResponse ToResponse(Wallet wallet) => new(wallet.Id, wallet.Currency, wallet.Balance);
+
+    private static WalletTransactionType ToTransactionType(BalanceOperation operation)
+    {
+        return operation switch
+        {
+            BalanceOperation.AddFunds => WalletTransactionType.AddFunds,
+            BalanceOperation.SubtractFunds => WalletTransactionType.SubtractFunds,
+            BalanceOperation.ForceSubtractFunds => WalletTransactionType.ForceSubtractFunds,
+            _ => throw new ArgumentOutOfRangeException(nameof(operation), "Unsupported balance operation.")
+        };
+    }
 }

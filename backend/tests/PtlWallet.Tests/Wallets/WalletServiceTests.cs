@@ -122,9 +122,9 @@ public sealed class WalletServiceTests
     [Fact]
     public async Task GetTransactionsAsync_ReturnsInitialAndModificationTransactionsNewestFirst()
     {
-        var wallet = new Wallet(100m, new Currency("EUR"));
-        var walletRepository = new InMemoryWalletRepository(wallet);
+        var walletRepository = new InMemoryWalletRepository();
         var service = CreateService(walletRepository);
+        var wallet = await service.CreateAsync(new CreateWalletRequest(100m, "EUR"));
 
         await service.ModifyBalanceAsync(
             wallet.Id,
@@ -196,6 +196,7 @@ public sealed class WalletServiceTests
     private sealed class InMemoryWalletRepository(params Wallet[] wallets) : IWalletRepository
     {
         private readonly Dictionary<Guid, Wallet> _wallets = wallets.ToDictionary(wallet => wallet.Id);
+        private readonly List<WalletTransaction> _transactions = [];
 
         public int SaveChangesCount { get; private set; }
 
@@ -203,6 +204,12 @@ public sealed class WalletServiceTests
         {
             _wallets.Add(wallet.Id, wallet);
             return Task.FromResult(wallet);
+        }
+
+        public Task AddTransactionAsync(WalletTransaction transaction, CancellationToken cancellationToken = default)
+        {
+            _transactions.Add(transaction);
+            return Task.CompletedTask;
         }
 
         public Task<Wallet?> GetAsync(Guid walletId, CancellationToken cancellationToken = default)
@@ -214,6 +221,14 @@ public sealed class WalletServiceTests
         public Task<IReadOnlyCollection<Wallet>> GetAllAsync(CancellationToken cancellationToken = default)
         {
             return Task.FromResult<IReadOnlyCollection<Wallet>>(_wallets.Values.ToArray());
+        }
+
+        public Task<IReadOnlyCollection<WalletTransaction>> GetTransactionsAsync(
+            Guid walletId,
+            CancellationToken cancellationToken = default)
+        {
+            return Task.FromResult<IReadOnlyCollection<WalletTransaction>>(
+                _transactions.Where(transaction => transaction.WalletId == walletId).ToArray());
         }
 
         public Task SaveChangesAsync(CancellationToken cancellationToken = default)

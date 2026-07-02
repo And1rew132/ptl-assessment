@@ -198,6 +198,11 @@ public sealed class ProblemDetailsTests
             return Task.FromResult(wallet);
         }
 
+        public Task AddTransactionAsync(WalletTransaction transaction, CancellationToken cancellationToken = default)
+        {
+            return Task.CompletedTask;
+        }
+
         public Task<Wallet?> GetAsync(Guid walletId, CancellationToken cancellationToken = default)
         {
             _wallets.TryGetValue(walletId, out var wallet);
@@ -207,6 +212,13 @@ public sealed class ProblemDetailsTests
         public Task<IReadOnlyCollection<Wallet>> GetAllAsync(CancellationToken cancellationToken = default)
         {
             return Task.FromResult<IReadOnlyCollection<Wallet>>(_wallets.Values.ToArray());
+        }
+
+        public Task<IReadOnlyCollection<WalletTransaction>> GetTransactionsAsync(
+            Guid walletId,
+            CancellationToken cancellationToken = default)
+        {
+            return Task.FromResult<IReadOnlyCollection<WalletTransaction>>(Array.Empty<WalletTransaction>());
         }
 
         public Task SaveChangesAsync(CancellationToken cancellationToken = default)

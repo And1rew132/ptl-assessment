@@ -12,10 +12,14 @@ public sealed class WalletRepository(WalletDbContext dbContext) : IWalletReposit
         return wallet;
     }
 
+    public async Task AddTransactionAsync(WalletTransaction transaction, CancellationToken cancellationToken = default)
+    {
+        await dbContext.WalletTransactions.AddAsync(transaction, cancellationToken);
+    }
+
     public Task<Wallet?> GetAsync(Guid walletId, CancellationToken cancellationToken = default)
     {
         return dbContext.Wallets
-            .Include(wallet => wallet.Transactions)
             .FirstOrDefaultAsync(wallet => wallet.Id == walletId, cancellationToken);
     }
 
@@ -23,6 +27,16 @@ public sealed class WalletRepository(WalletDbContext dbContext) : IWalletReposit
     {
         return await dbContext.Wallets
             .OrderBy(wallet => wallet.CreatedAtUtc)
+            .ToArrayAsync(cancellationToken);
+    }
+
+    public async Task<IReadOnlyCollection<WalletTransaction>> GetTransactionsAsync(
+        Guid walletId,
+        CancellationToken cancellationToken = default)
+    {
+        return await dbContext.WalletTransactions
+            .Where(transaction => transaction.WalletId == walletId)
+            .OrderByDescending(transaction => transaction.CreatedAtUtc)
             .ToArrayAsync(cancellationToken);
     }
 

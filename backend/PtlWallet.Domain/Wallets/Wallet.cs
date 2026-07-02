@@ -2,8 +2,6 @@ namespace PtlWallet.Domain.Wallets;
 
 public sealed class Wallet
 {
-    private readonly List<WalletTransaction> _transactions = [];
-
     private Wallet()
     {
     }
@@ -15,7 +13,6 @@ public sealed class Wallet
         Currency = currency.Code;
         Version = Guid.NewGuid();
         CreatedAtUtc = DateTimeOffset.UtcNow;
-        RecordTransaction(WalletTransactionType.InitialBalance, Balance, Currency, Balance);
     }
 
     public Guid Id { get; private set; }
@@ -28,17 +25,14 @@ public sealed class Wallet
 
     public DateTimeOffset CreatedAtUtc { get; private set; }
 
-    public IReadOnlyCollection<WalletTransaction> Transactions => _transactions.AsReadOnly();
-
-    public void Add(decimal amount, decimal? requestedAmount = null, string? requestedCurrency = null)
+    public void Add(decimal amount)
     {
         EnsurePositive(amount);
         Balance = Money.Round(Balance + amount);
-        RecordTransaction(WalletTransactionType.AddFunds, amount, requestedCurrency ?? Currency, requestedAmount);
         RefreshVersion();
     }
 
-    public void Subtract(decimal amount, decimal? requestedAmount = null, string? requestedCurrency = null)
+    public void Subtract(decimal amount)
     {
         EnsurePositive(amount);
 
@@ -48,34 +42,17 @@ public sealed class Wallet
         }
 
         Balance = Money.Round(Balance - amount);
-        RecordTransaction(WalletTransactionType.SubtractFunds, amount, requestedCurrency ?? Currency, requestedAmount);
         RefreshVersion();
     }
 
-    public void ForceSubtract(decimal amount, decimal? requestedAmount = null, string? requestedCurrency = null)
+    public void ForceSubtract(decimal amount)
     {
         EnsurePositive(amount);
         Balance = Money.Round(Balance - amount);
-        RecordTransaction(WalletTransactionType.ForceSubtractFunds, amount, requestedCurrency ?? Currency, requestedAmount);
         RefreshVersion();
     }
 
     private void RefreshVersion() => Version = Guid.NewGuid();
-
-    private void RecordTransaction(
-        WalletTransactionType type,
-        decimal walletAmount,
-        string requestedCurrency,
-        decimal? requestedAmount = null)
-    {
-        _transactions.Add(new WalletTransaction(
-            Id,
-            type,
-            requestedAmount ?? walletAmount,
-            requestedCurrency,
-            walletAmount,
-            Balance));
-    }
 
     private static void EnsurePositive(decimal amount)
     {

@@ -6,7 +6,7 @@ public sealed class WalletTransaction
     {
     }
 
-    internal WalletTransaction(
+    private WalletTransaction(
         Guid walletId,
         WalletTransactionType type,
         decimal amount,
@@ -22,6 +22,33 @@ public sealed class WalletTransaction
         WalletAmount = Money.Round(walletAmount);
         BalanceAfter = Money.Round(balanceAfter);
         CreatedAtUtc = DateTimeOffset.UtcNow;
+    }
+
+    public static WalletTransaction InitialBalance(Wallet wallet)
+    {
+        return new WalletTransaction(
+            wallet.Id,
+            WalletTransactionType.InitialBalance,
+            wallet.Balance,
+            wallet.Currency,
+            wallet.Balance,
+            wallet.Balance);
+    }
+
+    public static WalletTransaction BalanceModification(
+        Wallet wallet,
+        WalletTransactionType type,
+        decimal requestedAmount,
+        string requestedCurrency,
+        decimal walletAmount)
+    {
+        return new WalletTransaction(
+            wallet.Id,
+            type,
+            requestedAmount,
+            requestedCurrency,
+            walletAmount,
+            wallet.Balance);
     }
 
     public Guid Id { get; private set; }

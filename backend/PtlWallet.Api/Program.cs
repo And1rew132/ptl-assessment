@@ -2,6 +2,7 @@ using Hangfire;
 using Hangfire.PostgreSql;
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.EntityFrameworkCore;
+using System.Text.Json.Serialization;
 using PtlWallet.Application;
 using PtlWallet.Application.ExchangeRates;
 using PtlWallet.Application.Wallets;
@@ -17,6 +18,10 @@ var connectionString = builder.Configuration.GetConnectionString("WalletDb")
 
 builder.Services.AddOpenApi();
 builder.Services.AddProblemDetails();
+builder.Services.ConfigureHttpJsonOptions(options =>
+{
+    options.SerializerOptions.Converters.Add(new JsonStringEnumConverter());
+});
 builder.Services.AddCors(options =>
 {
     options.AddPolicy("Frontend", policy =>
