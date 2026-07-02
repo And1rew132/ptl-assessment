@@ -1,0 +1,77 @@
+nameOverride: ptl-assessment
+
+namespace:
+  create: true
+  name: ptl-assessment
+
+host: ptl-assesment.andrewazzopardi.dev
+
+imagePullSecrets:
+  - name: ghcr-ptl-assessment
+
+images:
+  api:
+    repository: ghcr.io/and1rew132/ptl-assessment-api
+    tag: main
+    pullPolicy: Always
+  frontend:
+    repository: ghcr.io/and1rew132/ptl-assessment-frontend
+    tag: main
+    pullPolicy: Always
+
+api:
+  replicaCount: 1
+  port: 8080
+  applyMigrationsOnStartup: true
+  corsAllowedOrigins:
+    - https://ptl-assesment.andrewazzopardi.dev
+  jobs:
+    runWorkerInApi: true
+    exposeDashboard: true
+    registerRecurringJobs: true
+  resources:
+    requests:
+      cpu: 50m
+      memory: 128Mi
+    limits:
+      cpu: 500m
+      memory: 512Mi
+
+frontend:
+  replicaCount: 1
+  port: 80
+  apiBaseUrl: https://ptl-assesment.andrewazzopardi.dev
+  resources:
+    requests:
+      cpu: 25m
+      memory: 64Mi
+    limits:
+      cpu: 250m
+      memory: 256Mi
+
+postgres:
+  enabled: true
+  image: postgres:17-alpine
+  secretName: ptl-assessment-db
+  persistence:
+    size: 1Gi
+  resources:
+    requests:
+      cpu: 50m
+      memory: 128Mi
+    limits:
+      cpu: 500m
+      memory: 512Mi
+
+basicAuth:
+  enabled: true
+  middlewareName: ptl-assessment-basic-auth
+  secretName: ptl-assessment-basic-auth
+  realm: PTL Assessment
+
+ingress:
+  className: traefik
+  entryPoints:
+    - web
+    - websecure
+  certResolver: myresolver

@@ -1,0 +1,24 @@
+{
+  "$schema": "https://turbo.build/schema.json",
+  "tasks": {
+    "restore": {
+      "cache": false
+    },
+    "build": {
+      "dependsOn": ["^build"],
+      "outputs": ["dist/**", "PtlWallet.*/bin/**", "PtlWallet.*/obj/**", "tests/**/bin/**", "tests/**/obj/**"]
+    },
+    "test": {
+      "dependsOn": ["build"],
+      "outputs": []
+    },
+    "coverage": {
+      "dependsOn": ["build"],
+      "outputs": ["coverage/**", "tests/**/TestResults/**"]
+    },
+    "dev": {
+      "cache": false,
+      "persistent": true
+    }
+  }
+}

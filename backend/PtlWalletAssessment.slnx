@@ -1,0 +1,10 @@
+<Solution>
+  <Folder Name="/backend/">
+    <Project Path="PtlWallet.Api/PtlWallet.Api.csproj" />
+    <Project Path="PtlWallet.Application/PtlWallet.Application.csproj" />
+    <Project Path="PtlWallet.Domain/PtlWallet.Domain.csproj" />
+    <Project Path="PtlWallet.Ecb/PtlWallet.Ecb.csproj" />
+    <Project Path="PtlWallet.Infrastructure/PtlWallet.Infrastructure.csproj" />
+    <Project Path="tests/PtlWallet.Tests/PtlWallet.Tests.csproj" />
+  </Folder>
+</Solution>

@@ -1,0 +1,62 @@
+name: Build Containers
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  packages: write
+
+jobs:
+  containers:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v4
+
+      - name: Log in to GHCR
+        uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build and push API
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          file: docker/Dockerfile.backend
+          push: true
+          tags: |
+            ghcr.io/and1rew132/ptl-assessment-api:main
+            ghcr.io/and1rew132/ptl-assessment-api:${{ github.sha }}
+
+      - name: Build and push frontend
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          file: docker/Dockerfile.frontend
+          push: true
+          tags: |
+            ghcr.io/and1rew132/ptl-assessment-frontend:main
+            ghcr.io/and1rew132/ptl-assessment-frontend:${{ github.sha }}
+
+      - name: Pin deployed images to commit
+        if: ${{ !contains(github.event.head_commit.message, '[skip ci]') }}
+        run: |
+          sed -i "/repository: ghcr.io\\/and1rew132\\/ptl-assessment-api/{n;s/tag: .*/tag: ${GITHUB_SHA}/;}" deploy/chart/values.yaml
+          sed -i "/repository: ghcr.io\\/and1rew132\\/ptl-assessment-frontend/{n;s/tag: .*/tag: ${GITHUB_SHA}/;}" deploy/chart/values.yaml
+          if git diff --quiet -- deploy/chart/values.yaml; then
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add deploy/chart/values.yaml
+          git commit -m "Deploy ${GITHUB_SHA} [skip ci]"
+          git push

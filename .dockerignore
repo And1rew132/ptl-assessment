@@ -1,0 +1,12 @@
+.git
+.turbo
+**/bin
+**/obj
+**/dist
+**/node_modules
+**/coverage
+**/TestResults
+**/.env
+**/*.user
+Dockerfile*
+docker-compose*.yml
