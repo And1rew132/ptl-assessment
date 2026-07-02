@@ -14,11 +14,23 @@ const configuredApiBaseUrl = runtimeApiBaseUrl || import.meta.env.VITE_API_BASE_
 const API_BASE_URL = (configuredApiBaseUrl || DEFAULT_API_BASE_URL).replace(/\/+$/, '')
 
 export type BalanceOperation = 'AddFunds' | 'SubtractFunds' | 'ForceSubtractFunds'
+export type WalletTransactionType = 'InitialBalance' | BalanceOperation
 
 export interface Wallet {
   id: string
   currency: Currency
   balance: number
+}
+
+export interface WalletTransaction {
+  id: string
+  type: WalletTransactionType
+  amount: number
+  currency: Currency
+  walletAmount: number
+  walletCurrency: Currency
+  balanceAfter: number
+  createdAtUtc: string
 }
 
 export interface ExchangeRate {
@@ -170,6 +182,10 @@ export function modifyWalletBalance(walletId: string, amount: number, currency: 
   return request<Wallet>(`/api/wallets/${walletId}/modifybalance?${query.toString()}`, {
     method: 'POST',
   })
+}
+
+export function getWalletTransactions(walletId: string) {
+  return request<WalletTransaction[]>(`/api/wallets/${walletId}/transactions`)
 }
 
 export function getExchangeRates() {

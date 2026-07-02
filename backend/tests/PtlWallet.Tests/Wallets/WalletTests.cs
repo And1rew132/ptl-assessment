@@ -25,4 +25,20 @@ public sealed class WalletTests
 
         wallet.Balance.Should().Be(-5m);
     }
+
+    [Fact]
+    public void Wallet_RecordsInitialBalanceTransaction()
+    {
+        var wallet = new Wallet(25m, new Currency("EUR"));
+
+        wallet.Transactions.Should().ContainSingle()
+            .Which.Should().BeEquivalentTo(new
+            {
+                Type = WalletTransactionType.InitialBalance,
+                Amount = 25m,
+                Currency = "EUR",
+                WalletAmount = 25m,
+                BalanceAfter = 25m
+            });
+    }
 }

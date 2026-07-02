@@ -3,12 +3,14 @@ import {
   createWallet,
   getApiErrorMessage,
   getExchangeRates,
+  getWalletTransactions,
   getWallets,
   importExchangeRates,
   modifyWalletBalance,
   type BalanceOperation,
   type ExchangeRate,
   type Wallet,
+  type WalletTransaction,
 } from '../utils/api'
 import type { CreateWalletForm } from '../components/CreateWalletDialog.vue'
 import type { ModifyBalanceForm } from '../components/ModifyBalanceDialog.vue'
@@ -20,10 +22,13 @@ export function useWalletDashboard() {
   const syncingRates = ref(false)
   const creatingWallet = ref(false)
   const modifyingWallet = ref(false)
+  const loadingTransactions = ref(false)
   const error = ref('')
   const createDialogOpen = ref(false)
   const modifyDialogOpen = ref(false)
   const selectedWallet = ref<Wallet | null>(null)
+  const selectedWalletId = ref(getRouteWalletId())
+  const transactions = ref<WalletTransaction[]>([])
 
   const createForm = ref<CreateWalletForm>({ initialBalance: 0, currency: 'EUR' })
   const modifyForm = ref<ModifyBalanceForm>({
@@ -34,6 +39,10 @@ export function useWalletDashboard() {
 
   const latestRateDate = computed(() => rates.value[0]?.rateDate ?? 'No rates imported')
   const tableLoading = computed(() => dashboardLoading.value || syncingRates.value)
+  const selectedWalletDetails = computed(() =>
+    wallets.value.find((wallet) => wallet.id === selectedWalletId.value),
+  )
+  const showingWalletDetails = computed(() => selectedWalletId.value !== '')
 
   async function loadAll(showDashboardLoading = true) {
     error.value = ''
@@ -46,6 +55,10 @@ export function useWalletDashboard() {
       const [walletResult, rateResult] = await Promise.all([getWallets(), getExchangeRates()])
       wallets.value = walletResult
       rates.value = rateResult
+
+      if (selectedWalletId.value) {
+        await loadTransactions(selectedWalletId.value)
+      }
     } catch (err) {
       error.value = getApiErrorMessage(err, 'Unable to load data.')
     } finally {
@@ -131,12 +144,49 @@ export function useWalletDashboard() {
     }
   }
 
+  function openWalletDetails(wallet: Wallet) {
+    selectedWalletId.value = wallet.id
+    pushWalletRoute(wallet.id)
+    void loadTransactions(wallet.id)
+  }
+
+  function closeWalletDetails() {
+    selectedWalletId.value = ''
+    transactions.value = []
+    window.history.pushState({}, '', '/')
+  }
+
+  function syncRouteFromLocation() {
+    selectedWalletId.value = getRouteWalletId()
+
+    if (selectedWalletId.value) {
+      void loadTransactions(selectedWalletId.value)
+      return
+    }
+
+    transactions.value = []
+  }
+
+  async function loadTransactions(walletId: string) {
+    loadingTransactions.value = true
+
+    try {
+      transactions.value = await getWalletTransactions(walletId)
+    } catch (err) {
+      error.value = getApiErrorMessage(err, 'Unable to load wallet transactions.')
+    } finally {
+      loadingTransactions.value = false
+    }
+  }
+
   return {
     wallets,
     rates,
+    transactions,
     syncingRates,
     creatingWallet,
     modifyingWallet,
+    loadingTransactions,
     error,
     createDialogOpen,
     modifyDialogOpen,
@@ -144,11 +194,25 @@ export function useWalletDashboard() {
     modifyForm,
     latestRateDate,
     tableLoading,
+    selectedWalletDetails,
+    showingWalletDetails,
     loadAll,
     openCreateDialog,
+    openWalletDetails,
+    closeWalletDetails,
+    syncRouteFromLocation,
     openModifyDialog,
     submitCreateWallet,
     submitModifyWallet,
     syncRates,
   }
+}
+
+function getRouteWalletId() {
+  const match = window.location.pathname.match(/^\/wallets\/([^/]+)$/)
+  return match?.[1] ?? ''
+}
+
+function pushWalletRoute(walletId: string) {
+  window.history.pushState({}, '', `/wallets/${walletId}`)
 }

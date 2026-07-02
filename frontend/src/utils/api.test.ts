@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { ApiError, createWallet, getApiErrorMessage, getWallets, modifyWalletBalance } from './api'
+import { ApiError, createWallet, getApiErrorMessage, getWallets, getWalletTransactions, modifyWalletBalance } from './api'
 
 const fetchMock = vi.fn()
 
@@ -82,6 +82,24 @@ describe('api client', () => {
     expect(fetchMock).toHaveBeenCalledWith(
       'http://localhost:5062/api/wallets/wallet-1/modifybalance?amount=10&currency=USD&operation=AddFunds',
       expect.objectContaining({ method: 'POST' }),
+    )
+  })
+
+  it('requests wallet transactions', async () => {
+    fetchMock.mockResolvedValueOnce(
+      new Response(JSON.stringify([{ id: 'transaction-1', type: 'AddFunds', amount: 10 }]), {
+        headers: { 'Content-Type': 'application/json' },
+        status: 200,
+      }),
+    )
+
+    await getWalletTransactions('wallet-1')
+
+    expect(fetchMock).toHaveBeenCalledWith(
+      'http://localhost:5062/api/wallets/wallet-1/transactions',
+      expect.objectContaining({
+        headers: expect.any(Headers),
+      }),
     )
   })
 

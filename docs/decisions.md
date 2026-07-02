@@ -30,9 +30,12 @@ The frontend uses Vue components, composables, and utilities together:
 - Components render reusable UI surfaces such as panels, tables, toolbar actions, and dialogs.
 - `useWalletDashboard` owns page workflow state and API orchestration.
 - `utils/api.ts` owns typed HTTP calls and RFC 9457 `ProblemDetails` parsing.
+- `utils/transactions.ts` owns transaction labeling, signed amount calculation, and date formatting.
 - Pure helpers such as formatting and wallet option lists stay in `utils`.
 
 Pinia was not added because the app currently has one dashboard-level workflow and no cross-page state. A composable gives the same testability with less global state. If the app grows into multiple pages sharing wallet/session state, Pinia would become the natural next step.
+
+Vue Router was also not added for the first wallet detail page. The current browser-history helper supports direct `/wallets/{id}` links and back navigation without making routing a new dependency. If more pages are added, Vue Router becomes the better abstraction.
 
 ## Error Handling
 
@@ -49,7 +52,7 @@ Coverage reports are generated for both stacks:
 - Backend: `backend/coverage/index.html`
 - Frontend: `frontend/coverage/index.html`
 
-The tests focus on behavior that is expensive to verify manually: wallet rules, balance modification, exchange-rate import behavior, ECB parsing, API problem mapping, frontend API parsing, composable workflow state, and component event contracts.
+The tests focus on behavior that is expensive to verify manually: wallet rules, transaction recording, balance modification, exchange-rate import behavior, ECB parsing, API problem mapping, frontend API parsing, composable workflow state, and component event contracts.
 
 ## Deployment Choices
 

@@ -124,7 +124,28 @@ flowchart TD
 - `GET /api/wallets`
 - `POST /api/wallets`
 - `GET /api/wallets/{walletId}?currency=USD`
+- `GET /api/wallets/{walletId}/transactions`
 - `POST /api/wallets/{walletId}/modifybalance?amount=10&currency=EUR&operation=AddFunds`
 - `GET /api/exchange-rates`
 - `POST /api/exchange-rates/import`
 - `GET /jobs` when `Jobs:ExposeDashboard=true`
+
+## Wallet Transactions
+
+Wallet balance changes are persisted as `wallet_transactions` records. New wallets record an `InitialBalance` transaction, and balance modifications record the requested amount/currency plus the converted wallet-currency amount and resulting balance.
+
+```mermaid
+sequenceDiagram
+    participant UI as Wallet detail page
+    participant API as Backend API
+    participant Service as WalletService
+    participant Wallet as Wallet aggregate
+    participant DB as PostgreSQL
+
+    UI->>API: GET /api/wallets/{id}/transactions
+    API->>Service: GetTransactionsAsync(id)
+    Service->>DB: load wallet and transactions
+    DB-->>Service: wallet aggregate
+    Service-->>API: transaction DTOs
+    API-->>UI: ordered transaction history
+```

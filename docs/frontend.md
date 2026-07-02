@@ -28,11 +28,14 @@ This is a plain Vue/Vite app, so it uses `vite-plugin-vue-devtools` rather than 
 ## Source Layout
 
 - `src/utils/api.ts`: fetch wrapper, endpoint helpers, API DTOs, and error parsing.
+- `src/utils/transactions.ts`: transaction labels, signed wallet amounts, and date formatting.
 - `src/components`: reusable Vue components.
 - `src/composables`: stateful workflow composition.
 - `src/utils`: pure helpers, shared options, and small types.
 
 `App.vue` should stay as a page composition shell. Put table markup, dialogs, and reusable panel/header controls in components. Put API orchestration and related state in composables.
+
+Wallet detail pages use lightweight browser history handling for `/wallets/{walletId}` rather than adding Vue Router for a single route. If the application grows beyond dashboard and detail pages, Vue Router should replace this local route handling.
 
 ```mermaid
 flowchart TD
@@ -42,9 +45,12 @@ flowchart TD
     Panels --> RatesTable[ExchangeRatesTable]
     App --> CreateDialog[CreateWalletDialog]
     App --> ModifyDialog[ModifyBalanceDialog]
+    App --> Detail[WalletDetailPage]
     App --> Dashboard[useWalletDashboard]
     Dashboard --> Api[utils/api.ts]
     WalletTable --> Format[utils/format.ts]
+    Detail --> Transactions[WalletTransactionsTable]
+    Transactions --> TransactionUtils[utils/transactions.ts]
     CreateDialog --> Options[utils/walletOptions.ts]
     ModifyDialog --> Options
 ```

@@ -11,6 +11,7 @@ defineProps<{
 }>()
 
 defineEmits<{
+  view: [wallet: Wallet]
   modify: [wallet: Wallet, operation: BalanceOperation]
 }>()
 </script>
@@ -31,6 +32,7 @@ defineEmits<{
     <Column header="Actions">
       <template #body="{ data }">
         <div class="row-actions">
+          <Button icon="pi pi-eye" text rounded aria-label="View wallet" @click="$emit('view', data)" />
           <Button icon="pi pi-plus" text rounded aria-label="Add funds" @click="$emit('modify', data, 'AddFunds')" />
           <Button
             icon="pi pi-minus"

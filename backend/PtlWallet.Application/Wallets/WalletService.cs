@@ -61,10 +61,30 @@ public sealed class WalletService(
             throw new ArgumentOutOfRangeException(nameof(request.Operation), "Unsupported balance operation.");
         }
 
-        strategy.Apply(wallet, amountInWalletCurrency);
+        strategy.Apply(wallet, new BalanceModification(amountInWalletCurrency, request.Amount, incomingCurrency));
         await walletRepository.SaveChangesAsync(cancellationToken);
 
         return ToResponse(wallet);
+    }
+
+    public async Task<IReadOnlyCollection<WalletTransactionResponse>> GetTransactionsAsync(
+        Guid walletId,
+        CancellationToken cancellationToken = default)
+    {
+        var wallet = await GetRequiredWalletAsync(walletId, cancellationToken);
+
+        return wallet.Transactions
+            .OrderByDescending(transaction => transaction.CreatedAtUtc)
+            .Select(transaction => new WalletTransactionResponse(
+                transaction.Id,
+                transaction.Type,
+                transaction.Amount,
+                transaction.Currency,
+                transaction.WalletAmount,
+                wallet.Currency,
+                transaction.BalanceAfter,
+                transaction.CreatedAtUtc))
+            .ToArray();
     }
 
     private async Task<Wallet> GetRequiredWalletAsync(Guid walletId, CancellationToken cancellationToken)

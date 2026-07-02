@@ -16,10 +16,12 @@ describe('WalletTable', () => {
     expect(wrapper.text()).toContain('EUR')
     expect(wrapper.text()).toContain('12.3457')
 
+    await wrapper.get('[aria-label="View wallet"]').trigger('click')
     await wrapper.get('[aria-label="Add funds"]').trigger('click')
     await wrapper.get('[aria-label="Deduct funds"]').trigger('click')
     await wrapper.get('[aria-label="Force deduct"]').trigger('click')
 
+    expect(wrapper.emitted('view')).toEqual([[wallet]])
     expect(wrapper.emitted('modify')).toEqual([
       [wallet, 'AddFunds'],
       [wallet, 'SubtractFunds'],

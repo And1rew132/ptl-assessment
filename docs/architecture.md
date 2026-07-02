@@ -48,6 +48,7 @@ flowchart TD
 ## Frontend Structure
 
 - `frontend/src/utils/api.ts`: typed API client and `ProblemDetails` parsing.
+- `frontend/src/utils/transactions.ts`: transaction presentation helpers.
 - `frontend/src/components`: reusable Vue presentation components.
 - `frontend/src/composables`: page workflow state and API orchestration.
 - `frontend/src/utils`: pure helpers and shared UI options/types.
@@ -60,6 +61,7 @@ flowchart TD
     AppVue --> DashboardComposable[composables/useWalletDashboard]
     DashboardComposable --> ApiClient[utils/api.ts]
     Components --> Utils[utils]
+    Components --> TransactionUtils[utils/transactions.ts]
     ApiClient --> BackendApi[Backend API]
 ```
 
@@ -86,7 +88,7 @@ flowchart LR
 1. The frontend calls the API through `frontend/src/utils/api.ts`.
 2. API endpoints delegate wallet and exchange-rate work to application services.
 3. Application services use repository/provider abstractions.
-4. Infrastructure persists wallets and exchange rates in PostgreSQL.
+4. Infrastructure persists wallets, wallet transactions, and exchange rates in PostgreSQL.
 5. The ECB adapter imports daily rates from the ECB XML feed and maps upstream failures to application-level provider errors. See [ECB Feed Format](backend.md#ecb-feed-format) for the `GESMES`, `EuroFxRef`, and `Cube` terminology used by that parser.
 6. Public deployment traffic is protected at Traefik with Basic Auth middleware, leaving the application free of assessment-only authentication code.
 

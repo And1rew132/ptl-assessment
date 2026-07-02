@@ -72,6 +72,47 @@ p {
   align-items: start;
 }
 
+.detail-layout {
+  display: grid;
+  gap: 20px;
+}
+
+.detail-heading,
+.wallet-summary {
+  display: flex;
+  align-items: center;
+}
+
+.detail-heading {
+  gap: 12px;
+}
+
+.wallet-summary {
+  flex-wrap: wrap;
+  gap: 24px;
+  padding: 16px 18px;
+  border: 1px solid #d9e0e8;
+  border-radius: 8px;
+  background: #ffffff;
+}
+
+.wallet-summary div {
+  display: grid;
+  gap: 4px;
+  min-width: 160px;
+}
+
+.wallet-summary span {
+  color: #5d6878;
+  font-size: 0.82rem;
+  font-weight: 650;
+  text-transform: uppercase;
+}
+
+.wallet-summary strong {
+  font-size: 1.2rem;
+}
+
 .panel {
   min-width: 0;
   overflow: auto;

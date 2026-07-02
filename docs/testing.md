@@ -51,6 +51,7 @@ dotnet test backend/PtlWalletAssessment.slnx
 Backend tests live under `backend/tests/PtlWallet.Tests` and cover:
 
 - Domain wallet behavior and money operations.
+- Wallet transaction recording and transaction DTOs.
 - Exchange-rate conversion behavior.
 - Application exchange-rate import behavior.
 - ECB client parsing and provider failure mapping.
@@ -78,7 +79,7 @@ Test placement:
 - Composable tests live under `frontend/src/composables`.
 - Component tests live beside the component under test.
 
-Current coverage focuses on API client behavior, dashboard workflow state, representative component events, and formatting helpers.
+Current coverage focuses on API client behavior, dashboard/detail workflow state, representative component events, transaction presentation helpers, and formatting helpers.
 
 Frontend coverage can also be run directly:
 

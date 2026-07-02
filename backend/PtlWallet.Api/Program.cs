@@ -100,6 +100,13 @@ app.MapGet("/api/wallets/{walletId:guid}", async (
         Results.Ok(await walletService.GetBalanceAsync(walletId, currency, cancellationToken)))
     .WithName("GetWalletBalance");
 
+app.MapGet("/api/wallets/{walletId:guid}/transactions", async (
+        Guid walletId,
+        WalletService walletService,
+        CancellationToken cancellationToken) =>
+        Results.Ok(await walletService.GetTransactionsAsync(walletId, cancellationToken)))
+    .WithName("GetWalletTransactions");
+
 app.MapPost("/api/wallets/{walletId:guid}/modifybalance", async (
         Guid walletId,
         decimal amount,

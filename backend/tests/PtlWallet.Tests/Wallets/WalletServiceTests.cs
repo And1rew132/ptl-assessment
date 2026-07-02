@@ -38,10 +38,10 @@ public sealed class WalletServiceTests
             new ModifyWalletBalanceRequest(25m, "EUR", operation));
 
         var selectedStrategy = strategies.Single(strategy => strategy.Operation == operation);
-        selectedStrategy.AppliedAmount.Should().Be(25m);
+        selectedStrategy.AppliedModification.Should().Be(new BalanceModification(25m, 25m, "EUR"));
         strategies.Where(strategy => strategy.Operation != operation)
-            .Select(strategy => strategy.AppliedAmount)
-            .Should().OnlyContain(amount => !amount.HasValue);
+            .Select(strategy => strategy.AppliedModification)
+            .Should().OnlyContain(modification => modification == null);
         walletRepository.SaveChangesCount.Should().Be(1);
     }
 
@@ -119,6 +119,64 @@ public sealed class WalletServiceTests
         walletRepository.SaveChangesCount.Should().Be(0);
     }
 
+    [Fact]
+    public async Task GetTransactionsAsync_ReturnsInitialAndModificationTransactionsNewestFirst()
+    {
+        var wallet = new Wallet(100m, new Currency("EUR"));
+        var walletRepository = new InMemoryWalletRepository(wallet);
+        var service = CreateService(walletRepository);
+
+        await service.ModifyBalanceAsync(
+            wallet.Id,
+            new ModifyWalletBalanceRequest(25m, "EUR", BalanceOperation.SubtractFunds));
+
+        var transactions = await service.GetTransactionsAsync(wallet.Id);
+
+        transactions.Should().HaveCount(2);
+        transactions.First().Should().BeEquivalentTo(new
+        {
+            Type = WalletTransactionType.SubtractFunds,
+            Amount = 25m,
+            Currency = "EUR",
+            WalletAmount = 25m,
+            WalletCurrency = "EUR",
+            BalanceAfter = 75m
+        });
+        transactions.Last().Should().BeEquivalentTo(new
+        {
+            Type = WalletTransactionType.InitialBalance,
+            Amount = 100m,
+            Currency = "EUR",
+            WalletAmount = 100m,
+            WalletCurrency = "EUR",
+            BalanceAfter = 100m
+        });
+    }
+
+    [Fact]
+    public async Task ModifyBalanceAsync_RecordsRequestedCurrencyAndConvertedWalletAmount()
+    {
+        var wallet = new Wallet(100m, new Currency("EUR"));
+        var walletRepository = new InMemoryWalletRepository(wallet);
+        var exchangeRateRepository = new FakeExchangeRateRepository(
+            new ExchangeRateSnapshot(
+                new DateOnly(2026, 7, 2),
+                new Dictionary<string, decimal> { ["USD"] = 1.25m }));
+        var service = CreateService(walletRepository, exchangeRateRepository);
+
+        await service.ModifyBalanceAsync(
+            wallet.Id,
+            new ModifyWalletBalanceRequest(12.50m, "USD", BalanceOperation.AddFunds));
+
+        var transaction = (await service.GetTransactionsAsync(wallet.Id)).First();
+        transaction.Type.Should().Be(WalletTransactionType.AddFunds);
+        transaction.Amount.Should().Be(12.50m);
+        transaction.Currency.Should().Be("USD");
+        transaction.WalletAmount.Should().Be(10m);
+        transaction.WalletCurrency.Should().Be("EUR");
+        transaction.BalanceAfter.Should().Be(110m);
+    }
+
     private static WalletService CreateService(
         InMemoryWalletRepository walletRepository,
         IExchangeRateRepository? exchangeRateRepository = null,
@@ -193,11 +251,11 @@ public sealed class WalletServiceTests
     {
         public BalanceOperation Operation { get; } = operation;
 
-        public decimal? AppliedAmount { get; private set; }
+        public BalanceModification? AppliedModification { get; private set; }
 
-        public void Apply(Wallet wallet, decimal amount)
+        public void Apply(Wallet wallet, BalanceModification modification)
         {
-            AppliedAmount = amount;
+            AppliedModification = modification;
         }
     }
 }

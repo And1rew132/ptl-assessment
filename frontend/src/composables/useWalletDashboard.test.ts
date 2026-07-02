@@ -8,6 +8,7 @@ vi.stubGlobal('fetch', fetchMock)
 
 afterEach(() => {
   fetchMock.mockReset()
+  window.history.pushState({}, '', '/')
 })
 
 function jsonResponse(body: unknown, status = 200) {
@@ -72,5 +73,29 @@ describe('useWalletDashboard', () => {
 
     expect(dashboard.modifyDialogOpen.value).toBe(true)
     expect(dashboard.modifyForm.value).toEqual({ amount: 0, currency: 'USD', operation: 'SubtractFunds' })
+  })
+
+  it('opens wallet details and loads transactions', async () => {
+    fetchMock.mockResolvedValueOnce(jsonResponse([
+      {
+        id: 'transaction-1',
+        type: 'InitialBalance',
+        amount: 10,
+        currency: 'EUR',
+        walletAmount: 10,
+        walletCurrency: 'EUR',
+        balanceAfter: 10,
+        createdAtUtc: '2026-07-02T12:00:00Z',
+      },
+    ]))
+
+    const dashboard = useWalletDashboard()
+
+    dashboard.openWalletDetails({ id: 'wallet-1', currency: 'EUR', balance: 10 })
+    await flushPromises()
+
+    expect(window.location.pathname).toBe('/wallets/wallet-1')
+    expect(dashboard.showingWalletDetails.value).toBe(true)
+    expect(dashboard.transactions.value).toHaveLength(1)
   })
 })
