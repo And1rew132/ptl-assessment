@@ -1,7 +1,5 @@
 # Docker Deployment
 
-[Back to README](../README.md) | [Architecture](architecture.md) | [Backend](backend.md) | [Frontend](frontend.md) | [Testing](testing.md)
-
 [Back to README](../README.md) | [Architecture](architecture.md) | [Decisions](decisions.md) | [Backend](backend.md) | [Frontend](frontend.md) | [Testing](testing.md)
 
 Docker assets live under `deploy/docker/`.
