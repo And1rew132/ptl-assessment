@@ -31,7 +31,7 @@ jobs:
         uses: docker/build-push-action@v7
         with:
           context: .
-          file: docker/Dockerfile.backend
+          file: deploy/docker/Dockerfile.backend
           push: true
           tags: |
             ghcr.io/and1rew132/ptl-assessment-api:main
@@ -41,7 +41,7 @@ jobs:
         uses: docker/build-push-action@v7
         with:
           context: .
-          file: docker/Dockerfile.frontend
+          file: deploy/docker/Dockerfile.frontend
           push: true
           tags: |
             ghcr.io/and1rew132/ptl-assessment-frontend:main

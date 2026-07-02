@@ -2,14 +2,16 @@
 
 [Back to README](../README.md) | [Architecture](architecture.md) | [Backend](backend.md) | [Frontend](frontend.md) | [Testing](testing.md)
 
-Docker assets live under `docker/`.
+[Back to README](../README.md) | [Architecture](architecture.md) | [Decisions](decisions.md) | [Backend](backend.md) | [Frontend](frontend.md) | [Testing](testing.md)
+
+Docker assets live under `deploy/docker/`.
 
 ## Images
 
-- `docker/Dockerfile.backend`: builds and publishes the .NET API, then runs it on the ASP.NET runtime image.
-- `docker/Dockerfile.frontend`: builds the Vue/Vite frontend and serves static files with nginx.
-- `docker/docker-compose.yml`: local Postgres plus optional full-stack app services.
-- `docker/nginx.conf`: nginx SPA fallback and frontend health endpoint.
+- `deploy/docker/Dockerfile.backend`: builds and publishes the .NET API, then runs it on the ASP.NET runtime image.
+- `deploy/docker/Dockerfile.frontend`: builds the Vue/Vite frontend and serves static files with nginx.
+- `deploy/docker/docker-compose.yml`: local Postgres plus optional full-stack app services.
+- `deploy/docker/nginx.conf`: nginx SPA fallback and frontend health endpoint.
 - `deploy/chart`: Helm chart consumed by CR Argo CD.
 - `.github/workflows/container.yml`: builds and publishes GHCR images for deployment.
 
@@ -40,7 +42,7 @@ flowchart LR
 Start the full stack:
 
 ```bash
-docker compose -f docker/docker-compose.yml --profile app up -d --build
+docker compose -f deploy/docker/docker-compose.yml --profile app up -d --build
 ```
 
 Endpoints:
@@ -52,7 +54,7 @@ Endpoints:
 Stop the full stack:
 
 ```bash
-docker compose -f docker/docker-compose.yml --profile app down
+docker compose -f deploy/docker/docker-compose.yml --profile app down
 ```
 
 ## Configuration
@@ -132,11 +134,11 @@ Cluster commands for CR should be run through `ssh cr-k3s "..."`.
 Backend:
 
 ```bash
-docker build -f docker/Dockerfile.backend -t ptl-wallet-api .
+docker build -f deploy/docker/Dockerfile.backend -t ptl-wallet-api .
 ```
 
 Frontend:
 
 ```bash
-docker build -f docker/Dockerfile.frontend -t ptl-wallet-frontend --build-arg VITE_API_BASE_URL=http://localhost:5062 .
+docker build -f deploy/docker/Dockerfile.frontend -t ptl-wallet-frontend --build-arg VITE_API_BASE_URL=http://localhost:5062 .
 ```

@@ -1,6 +1,6 @@
 # Frontend Development
 
-[Back to README](../README.md) | [Architecture](architecture.md) | [Backend](backend.md) | [Testing](testing.md) | [Docker](docker.md)
+[Back to README](../README.md) | [Architecture](architecture.md) | [Decisions](decisions.md) | [Backend](backend.md) | [Testing](testing.md) | [Docker](docker.md)
 
 Run workspace commands from the project root.
 

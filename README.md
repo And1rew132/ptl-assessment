@@ -15,15 +15,15 @@ Full-stack wallet assessment for the Senior Software Engineer interview.
 - `frontend/`: Vue application.
 - `backend/tests/`: backend xUnit test project.
 - `deploy/chart/`: Helm chart synced by CR Argo CD.
-- `docker/`: backend/frontend Dockerfiles and Compose deployment file.
-- `docs/`: architecture, backend, frontend, and testing notes.
+- `deploy/docker/`: backend/frontend Dockerfiles and Compose deployment file.
+- `docs/`: architecture, engineering decisions, backend, frontend, testing, and deployment notes.
 
 ## Quick Start
 
 ```bash
 export PATH="$HOME/.dotnet:$PATH"
 npm install
-docker compose -f docker/docker-compose.yml up -d postgres
+docker compose -f deploy/docker/docker-compose.yml up -d postgres
 cd backend
 dotnet tool restore
 dotnet dotnet-ef database update --project PtlWallet.Infrastructure --startup-project PtlWallet.Api
@@ -49,6 +49,7 @@ npm run build
 ## Documentation
 
 - [Architecture](docs/architecture.md)
+- [Engineering Decisions](docs/decisions.md)
 - [Backend Development](docs/backend.md)
 - [Frontend Development](docs/frontend.md)
 - [Testing](docs/testing.md)

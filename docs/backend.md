@@ -1,6 +1,6 @@
 # Backend Development
 
-[Back to README](../README.md) | [Architecture](architecture.md) | [Frontend](frontend.md) | [Testing](testing.md) | [Docker](docker.md)
+[Back to README](../README.md) | [Architecture](architecture.md) | [Decisions](decisions.md) | [Frontend](frontend.md) | [Testing](testing.md) | [Docker](docker.md)
 
 Run commands from the project root.
 
@@ -16,7 +16,7 @@ dotnet test backend/PtlWalletAssessment.slnx
 Start PostgreSQL:
 
 ```bash
-docker compose -f docker/docker-compose.yml up -d postgres
+docker compose -f deploy/docker/docker-compose.yml up -d postgres
 ```
 
 Run the API:

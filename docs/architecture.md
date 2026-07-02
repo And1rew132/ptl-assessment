@@ -1,6 +1,6 @@
 # Architecture
 
-[Back to README](../README.md) | [Backend](backend.md) | [Frontend](frontend.md) | [Testing](testing.md) | [Docker](docker.md)
+[Back to README](../README.md) | [Decisions](decisions.md) | [Backend](backend.md) | [Frontend](frontend.md) | [Testing](testing.md) | [Docker](docker.md)
 
 The application is split into backend, frontend, tests, and local infrastructure.
 
@@ -65,9 +65,9 @@ flowchart TD
 
 ## Deployment Assets
 
-- `docker/Dockerfile.backend`: backend API container build.
-- `docker/Dockerfile.frontend`: frontend static container build.
-- `docker/docker-compose.yml`: local Postgres plus optional full-stack `app` profile.
+- `deploy/docker/Dockerfile.backend`: backend API container build.
+- `deploy/docker/Dockerfile.frontend`: frontend static container build.
+- `deploy/docker/docker-compose.yml`: local Postgres plus optional full-stack `app` profile.
 - `.github/workflows/container.yml`: GHCR image publishing and deployment image pinning.
 - `deploy/chart`: Helm chart for API, frontend, Postgres, Traefik routing, and Traefik Basic Auth.
 
