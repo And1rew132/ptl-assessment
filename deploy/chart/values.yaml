@@ -12,11 +12,11 @@ imagePullSecrets:
 images:
   api:
     repository: ghcr.io/and1rew132/ptl-assessment-api
-    tag: b0f156d54e67539195987dc81f9c779c86243824
+    tag: 423164be89410b4a1159caec7681a0315f4d416f
     pullPolicy: Always
   frontend:
     repository: ghcr.io/and1rew132/ptl-assessment-frontend
-    tag: b0f156d54e67539195987dc81f9c779c86243824
+    tag: 423164be89410b4a1159caec7681a0315f4d416f
     pullPolicy: Always
 
 api:
