@@ -39,7 +39,8 @@ api:
 
 frontend:
   replicaCount: 1
-  port: 80
+  servicePort: 80
+  containerPort: 8080
   apiBaseUrl: https://ptl-assesment.andrewazzopardi.dev
   resources:
     requests:

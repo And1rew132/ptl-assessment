@@ -55,6 +55,6 @@ spec:
       {{- end }}
       services:
         - name: {{ include "ptl-assessment.name" . }}-frontend
-          port: {{ .Values.frontend.port }}
+          port: {{ .Values.frontend.servicePort }}
   tls:
     certResolver: {{ .Values.ingress.certResolver }}

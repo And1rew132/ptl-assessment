@@ -35,7 +35,7 @@ spec:
             runAsNonRoot: true
             runAsUser: 101
           ports:
-            - containerPort: {{ .Values.frontend.port }}
+            - containerPort: {{ .Values.frontend.containerPort }}
               name: http
           volumeMounts:
             - name: frontend-config
@@ -76,6 +76,6 @@ spec:
     app.kubernetes.io/component: frontend
   ports:
     - name: http
-      port: {{ .Values.frontend.port }}
+      port: {{ .Values.frontend.servicePort }}
       targetPort: http
       protocol: TCP
