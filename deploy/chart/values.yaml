@@ -52,6 +52,7 @@ frontend:
 
 postgres:
   enabled: true
+  replicaCount: 1
   image: postgres:17-alpine
   secretName: ptl-assessment-db
   persistence:
@@ -71,6 +72,7 @@ basicAuth:
   realm: PTL Assessment
 
 ingress:
+  enabled: true
   className: traefik
   entryPoints:
     - web
